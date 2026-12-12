@@ -31,6 +31,10 @@ const SECTIONS = [
     title: "6. Contato",
     body: "Dúvidas sobre esta política: rirowill@outlook.com",
   },
+  {
+    title: "7. Publicidade e cookies",
+    body: "Fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base em visitas anteriores a este e a outros sites. Os cookies de publicidade permitem que o Google e seus parceiros exibam anúncios com base nas suas visitas. Você pode desativar a publicidade personalizada em https://adssettings.google.com ou em https://www.aboutads.info.",
+  },
 ];
 
 export default function PrivacidadePage() {
@@ -42,7 +46,7 @@ export default function PrivacidadePage() {
             Política de Privacidade
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-500">
-            Última atualização: 29 de julho de 2026
+            Última atualização: 12 de dezembro de 2026
           </p>
         </div>
 
