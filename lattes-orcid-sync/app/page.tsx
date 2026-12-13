@@ -140,6 +140,23 @@ const FAQS = [
   },
 ];
 
+const RESOURCES = [
+  {
+    title: "Ainda vai montar as referências na mão?",
+    description:
+      "Informe o DOI ou o ISBN, revise os dados e copie a referência no padrão ABNT (NBR 6023) e a citação no texto (NBR 10520).",
+    label: "Gerar referência ABNT grátis",
+    href: "https://bibliocitare.online/gerador-abnt?utm_source=lattes2orcid&utm_medium=cta&utm_campaign=gerador_abnt",
+  },
+  {
+    title: "Escreva e publique com menos retrabalho",
+    description:
+      "Guias práticos do blog BiblioCitare sobre ABNT, TCC, Lattes, ORCID e uso de inteligência artificial na pesquisa.",
+    label: "Ler o blog BiblioCitare",
+    href: "https://blog.bibliocitare.online/?utm_source=lattes2orcid&utm_medium=cta&utm_campaign=blog",
+  },
+];
+
 const FAQ_STRUCTURED_DATA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -293,6 +310,28 @@ export default function Home() {
                 </div>
               ))}
             </dl>
+          </div>
+        </section>
+
+        <section className="w-full border-t border-zinc-200 dark:border-zinc-800">
+          <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 px-6 py-20 sm:grid-cols-2 sm:px-16">
+            {RESOURCES.map((resource) => (
+              <div
+                key={resource.href}
+                className="flex flex-col items-start gap-3 rounded-2xl border border-zinc-200 p-6 dark:border-zinc-800"
+              >
+                <h2 className="text-lg font-semibold text-black dark:text-zinc-50">{resource.title}</h2>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">{resource.description}</p>
+                <a
+                  href={resource.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-auto rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
+                >
+                  {resource.label}
+                </a>
+              </div>
+            ))}
           </div>
         </section>
 
