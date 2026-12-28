@@ -9,19 +9,19 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: "1. O que coletamos",
-    body: "Coletamos o arquivo XML do Currículo Lattes que você faz upload voluntariamente, e o email que você informa para receber os arquivos gerados (currículo formatado em PDF e arquivo .bib).",
+    body: "O arquivo XML do Currículo Lattes que você envia voluntariamente e, se você usar o formulário de erros e sugestões, a sua mensagem e o email, caso decida informá-lo.",
   },
   {
     title: "2. Como usamos seus dados",
-    body: "O XML é processado para extrair as informações do seu currículo (formação, atuação profissional, produção bibliográfica) e gerar os arquivos solicitados. O email é usado para contato relacionado à ferramenta, incluindo atualizações e novidades — você pode pedir remoção a qualquer momento.",
+    body: "O XML é processado em nosso servidor para extrair as informações do currículo e gerar os arquivos solicitados. Mensagens e emails do formulário são usados para corrigir erros e responder a você. Na comparação com o ORCID, o arquivo .bib que você escolher é lido no seu próprio navegador e não é enviado ao nosso servidor.",
   },
   {
     title: "3. Armazenamento",
-    body: "Não armazenamos o conteúdo do seu Currículo Lattes. O arquivo XML é processado apenas durante a geração dos arquivos solicitados (PDF e .bib) e descartado imediatamente após — não fica salvo em nosso banco de dados nem em qualquer outro lugar. Apenas seu email fica registrado, para contato relacionado à ferramenta.",
+    body: "Não armazenamos o conteúdo do seu Currículo Lattes. O XML é processado apenas durante a geração dos arquivos e não fica salvo em nosso banco de dados. As mensagens enviadas pelo formulário, com o email quando informado, ficam registradas.",
   },
   {
     title: "4. Compartilhamento com terceiros",
-    body: "Não vendemos nem compartilhamos seus dados pessoais com terceiros para fins de marketing. Usamos Supabase como infraestrutura de banco de dados para armazenar emails de contato.",
+    body: "Não vendemos seus dados pessoais nem os compartilhamos para fins de marketing. Usamos o Supabase como banco de dados e a Vercel como hospedagem.",
   },
   {
     title: "5. Seus direitos (LGPD)",
@@ -46,7 +46,7 @@ export default function PrivacidadePage() {
             Política de Privacidade
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-500">
-            Última atualização: 12 de dezembro de 2026
+            Última atualização: 28 de dezembro de 2026
           </p>
         </div>
 

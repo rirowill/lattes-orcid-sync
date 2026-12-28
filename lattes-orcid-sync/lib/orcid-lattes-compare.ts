@@ -1,109 +1,66 @@
-import type { CurriculoLattes } from "./lattes-parser";
-import type { OrcidWork } from "./orcid-client";
+import type { OrcidWork } from "./orcid-bib";
+import { normalizarDoi, normalizarTitulo, type Item } from "./producao";
 
-export type StatusSincronizacao = "sincronizado" | "apenas_lattes" | "apenas_orcid";
+export type StatusSincronizacao = "sincronizado" | "divergente" | "duvidoso" | "apenas_lattes" | "apenas_orcid";
 
 export interface ItemComparado {
-  titulo: string;
-  ano?: number;
-  doi?: string;
   status: StatusSincronizacao;
+  lattes?: Item;
+  orcid?: OrcidWork;
+  diferencas: string[];
 }
 
-export interface ResumoComparacao {
-  sincronizado: number;
-  apenasLattes: number;
-  apenasOrcid: number;
+function semelhanca(a: string, b: string): number {
+  const x = new Set(a.split(" "));
+  const y = new Set(b.split(" "));
+  const comuns = [...x].filter((p) => y.has(p)).length;
+  return comuns / (x.size + y.size - comuns);
 }
 
-export interface ResultadoComparacao {
-  itens: ItemComparado[];
-  resumo: ResumoComparacao;
-}
-
-interface LattesItem {
-  titulo?: string;
-  ano?: number;
-  doi?: string;
-}
-
-/** Remove o prefixo de URL e normaliza caixa para comparar DOIs de fontes diferentes. */
-function normalizeDoi(doi: string | undefined): string | undefined {
-  if (!doi) return undefined;
-  const cleaned = doi
-    .trim()
-    .toLowerCase()
-    .replace(/^doi:\s*/, "")
-    .replace(/^https?:\/\/(dx\.)?doi\.org\//, "");
-  return cleaned || undefined;
-}
-
-/** Normaliza título para comparação aproximada quando não há DOI disponível. */
-function normalizeTitulo(titulo: string | undefined): string | undefined {
-  if (!titulo) return undefined;
-  const cleaned = titulo
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-  return cleaned || undefined;
-}
-
-function collectLattesItems(curriculo: CurriculoLattes): LattesItem[] {
-  const { producaoBibliografica } = curriculo;
-  return [
-    ...producaoBibliografica.artigosPublicados.map((a) => ({ titulo: a.titulo, ano: a.ano, doi: a.doi })),
-    ...producaoBibliografica.livrosPublicados.map((l) => ({ titulo: l.titulo, ano: l.ano })),
-    ...producaoBibliografica.capitulosDeLivros.map((c) => ({ titulo: c.titulo, ano: c.ano })),
-    ...producaoBibliografica.trabalhosEmEventos.map((t) => ({ titulo: t.titulo, ano: t.ano })),
-  ];
+function diferencas(l: Item, o: OrcidWork): string[] {
+  const lista: string[] = [];
+  if (l.ano && o.ano && l.ano !== o.ano) lista.push(`Ano: ${l.ano} no Lattes, ${o.ano} no ORCID`);
+  const doi = normalizarDoi(o.doi);
+  if (l.doi && doi && l.doi !== doi) lista.push(`DOI: ${l.doi} no Lattes, ${doi} no ORCID`);
+  if (l.doi && !doi) lista.push("DOI falta no ORCID");
+  if (!l.doi && doi && l.tipo === "artigo") lista.push(`DOI falta no Lattes: ${doi}`);
+  return lista;
 }
 
 /**
- * Cruza a produção bibliográfica extraída do XML do Lattes com as obras
- * públicas obtidas na API do ORCID. O casamento principal é por DOI
- * normalizado; quando não há DOI dos dois lados, cai para comparação
- * aproximada por título normalizado.
+ * Cruza os itens do Lattes com as obras do .bib do ORCID, um para um:
+ * primeiro por DOI, depois por título igual e por fim por título parecido.
  */
-export function compararProducao(curriculo: CurriculoLattes, orcidWorks: OrcidWork[]): ResultadoComparacao {
-  const lattesItems = collectLattesItems(curriculo).filter((item) => item.titulo);
+export function compararProducao(itens: Item[], obras: OrcidWork[]): ItemComparado[] {
+  const livres = new Set(obras);
+  const pares = new Map<Item, { obra: OrcidWork; duvida: boolean }>();
 
-  const orcidByDoi = new Map<string, OrcidWork>();
-  const orcidByTitulo = new Map<string, OrcidWork>();
-  for (const work of orcidWorks) {
-    const doi = normalizeDoi(work.doi);
-    if (doi && !orcidByDoi.has(doi)) orcidByDoi.set(doi, work);
-    const titulo = normalizeTitulo(work.titulo);
-    if (titulo && !orcidByTitulo.has(titulo)) orcidByTitulo.set(titulo, work);
-  }
-
-  const matchedOrcidWorks = new Set<OrcidWork>();
-  const itens: ItemComparado[] = [];
-
-  for (const item of lattesItems) {
-    const doi = normalizeDoi(item.doi);
-    const tituloNorm = normalizeTitulo(item.titulo);
-    const match = (doi && orcidByDoi.get(doi)) ?? (tituloNorm && orcidByTitulo.get(tituloNorm));
-
-    if (match) {
-      matchedOrcidWorks.add(match);
-      itens.push({ titulo: item.titulo!, ano: item.ano, doi: item.doi, status: "sincronizado" });
-    } else {
-      itens.push({ titulo: item.titulo!, ano: item.ano, doi: item.doi, status: "apenas_lattes" });
+  const casar = (criterio: (l: Item, o: OrcidWork) => boolean, duvida = false) => {
+    for (const item of itens) {
+      if (pares.has(item)) continue;
+      const obra = [...livres].find((o) => criterio(item, o));
+      if (obra) {
+        livres.delete(obra);
+        pares.set(item, { obra, duvida });
+      }
     }
-  }
-
-  for (const work of orcidWorks) {
-    if (matchedOrcidWorks.has(work)) continue;
-    itens.push({ titulo: work.titulo ?? "(sem título)", ano: work.ano, doi: work.doi, status: "apenas_orcid" });
-  }
-
-  const resumo: ResumoComparacao = {
-    sincronizado: itens.filter((i) => i.status === "sincronizado").length,
-    apenasLattes: itens.filter((i) => i.status === "apenas_lattes").length,
-    apenasOrcid: itens.filter((i) => i.status === "apenas_orcid").length,
   };
 
-  return { itens, resumo };
+  casar((l, o) => !!l.doi && l.doi === normalizarDoi(o.doi));
+  casar((l, o) => normalizarTitulo(l.titulo) === normalizarTitulo(o.titulo));
+  casar((l, o) => {
+    if (l.ano && o.ano && Math.abs(l.ano - o.ano) > 1) return false;
+    return semelhanca(normalizarTitulo(l.titulo), normalizarTitulo(o.titulo)) >= 0.7;
+  }, true);
+
+  const resultado: ItemComparado[] = itens.map((item) => {
+    const par = pares.get(item);
+    if (!par) return { status: "apenas_lattes", lattes: item, diferencas: [] };
+    const difs = diferencas(item, par.obra);
+    const status = par.duvida ? "duvidoso" : difs.length ? "divergente" : "sincronizado";
+    return { status, lattes: item, orcid: par.obra, diferencas: difs };
+  });
+
+  for (const obra of livres) resultado.push({ status: "apenas_orcid", orcid: obra, diferencas: [] });
+  return resultado;
 }

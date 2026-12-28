@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://lattes-orcid-sync.vercel.app";
+const BASE_URL = "https://www.lattes2orcid.xyz";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

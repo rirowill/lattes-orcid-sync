@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import SupportBlock from "@/components/SupportBlock";
 import FeedbackBlock from "@/components/FeedbackBlock";
+import Footer from "@/components/Footer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
    verification: {
     google: "13Qo8HZGmGiCgJ5rNxODBtWdUCKQFaCF28LU7fjp7Vk",
   },
-  metadataBase: new URL("https://lattes-orcid-sync.vercel.app"),
+  metadataBase: new URL("https://www.lattes2orcid.xyz"),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   openGraph: {
@@ -55,6 +56,7 @@ export default function RootLayout({
         {children}
         <SupportBlock />
         <FeedbackBlock />
+        <Footer />
       </body>
     </html>
   );
