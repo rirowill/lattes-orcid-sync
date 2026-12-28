@@ -5,7 +5,7 @@ const STRUCTURED_DATA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "Lattes2ORCID",
-  url: "https://lattes-orcid-sync.vercel.app",
+  url: "https://www.lattes2orcid.xyz",
   description:
     "Suba o XML do seu Currículo Lattes e receba um currículo formatado para editais e um arquivo pronto para importar no ORCID.",
   applicationCategory: "UtilitiesApplication",
@@ -293,8 +293,7 @@ export default function Home() {
             <p className="max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
               O XML é processado só na hora de gerar seus arquivos (PDF e
               .bib) e descartado logo em seguida — nunca fica salvo em nosso
-              banco de dados. Guardamos apenas seu email, pra você receber os
-              arquivos e eventuais novidades.
+              banco de dados.
             </p>
           </div>
         </section>

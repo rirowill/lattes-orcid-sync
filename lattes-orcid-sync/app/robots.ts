@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: "/api/",
     },
-    sitemap: "https://lattes-orcid-sync.vercel.app/sitemap.xml",
+    sitemap: "https://www.lattes2orcid.xyz/sitemap.xml",
   };
 }

@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import type { CurriculoLattes } from "@/lib/lattes-parser";
-import { isValidOrcidId } from "@/lib/lattes-format";
-import { compararProducao, type ItemComparado, type ResultadoComparacao } from "@/lib/orcid-lattes-compare";
+import { filtrarItens, gerarCsv, gerarRis, listarItens, recortarCurriculo, TIPOS, type TipoProducao } from "@/lib/producao";
+import { baixarArquivo } from "@/lib/download";
+import AnaliseProducao from "@/components/AnaliseProducao";
+import ComparacaoOrcid from "@/components/ComparacaoOrcid";
+import { BOTAO, CARTAO, TEXTO, TITULO } from "@/components/ui";
 import PixModal from "@/components/PixModal";
 
 export default function UploadLattesXML() {
@@ -78,19 +81,59 @@ export default function UploadLattesXML() {
 
 function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
   const { dadosPessoais, formacaoAcademica, atuacaoProfissional, producaoBibliografica } = curriculo;
-  const [orcidId, setOrcidId] = useState(dadosPessoais.orcidId ?? "");
-  const orcidDetectedFromXml = Boolean(dadosPessoais.orcidId);
+  const orcidId = dadosPessoais.orcidId;
+  const [tipos, setTipos] = useState<Set<TipoProducao>>(new Set(TIPOS.map((t) => t.id)));
+  const [anos, setAnos] = useState(0);
+  const desde = anos ? new Date().getFullYear() - anos + 1 : undefined;
+  const itens = filtrarItens(listarItens(curriculo), tipos, desde);
+  const recorte = recortarCurriculo(curriculo, itens);
+
+  function alternar(tipo: TipoProducao) {
+    const novo = new Set(tipos);
+    if (!novo.delete(tipo)) novo.add(tipo);
+    setTipos(novo);
+  }
 
   return (
     <div className="flex flex-col gap-8">
-      <ExportButtons curriculo={curriculo} orcidId={orcidId} />
+      <section className={CARTAO}>
+        <h2 className={TITULO}>Exportar</h2>
+        <label className={TEXTO}>
+          Período{" "}
+          <select
+            value={anos}
+            onChange={(e) => setAnos(Number(e.target.value))}
+            className="rounded-md border border-zinc-300 px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
+          >
+            <option value={0}>Todo o currículo</option>
+            <option value={3}>Últimos 3 anos</option>
+            <option value={5}>Últimos 5 anos</option>
+            <option value={10}>Últimos 10 anos</option>
+          </select>
+        </label>
+        <div className={`flex flex-wrap gap-4 ${TEXTO}`}>
+          {TIPOS.map((t) => (
+            <label key={t.id} className="flex items-center gap-1">
+              <input type="checkbox" checked={tipos.has(t.id)} onChange={() => alternar(t.id)} />
+              {t.nome}
+            </label>
+          ))}
+        </div>
+        <p className={TEXTO}>{itens.length} publicações selecionadas. O filtro vale para todos os formatos.</p>
+        <ExportButtons curriculo={recorte} orcidId={orcidId} />
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className={BOTAO} disabled={!itens.length} onClick={() => baixarArquivo(gerarRis(itens), "producao.ris")}>
+            Baixar RIS
+          </button>
+          <button type="button" className={BOTAO} disabled={!itens.length} onClick={() => baixarArquivo(gerarCsv(itens), "producao.csv", "text/csv;charset=utf-8")}>
+            Baixar CSV
+          </button>
+        </div>
+      </section>
 
-      <OrcidPanel
-        curriculo={curriculo}
-        orcidId={orcidId}
-        onOrcidIdChange={setOrcidId}
-        detectedFromXml={orcidDetectedFromXml}
-      />
+      <ComparacaoOrcid curriculo={curriculo} />
+
+      <AnaliseProducao itens={itens} />
 
       <Section title="Dados pessoais">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
@@ -213,7 +256,7 @@ function ExportButtons({ curriculo, orcidId }: { curriculo: CurriculoLattes; orc
       const response = await fetch(EXPORT_ROUTES[format], {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ curriculo, orcidId: isValidOrcidId(orcidId ?? "") ? orcidId : undefined }),
+        body: JSON.stringify({ curriculo, orcidId: orcidId }),
       });
 
       if (!response.ok) {
@@ -225,14 +268,7 @@ function ExportButtons({ curriculo, orcidId }: { curriculo: CurriculoLattes; orc
       const disposition = response.headers.get("Content-Disposition") ?? "";
       const fileName = disposition.match(/filename="([^"]+)"/)?.[1] ?? `curriculo-lattes.${format}`;
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      baixarArquivo(blob, fileName);
 
       if (format === "pdf" || format === "bib") {
         setPixModalOpen(true);
@@ -267,148 +303,6 @@ function ExportButtons({ curriculo, orcidId }: { curriculo: CurriculoLattes; orc
       <PixModal open={pixModalOpen} onClose={() => setPixModalOpen(false)} />
     </div>
   );
-}
-
-function OrcidPanel({
-  curriculo,
-  orcidId,
-  onOrcidIdChange,
-  detectedFromXml,
-}: {
-  curriculo: CurriculoLattes;
-  orcidId: string;
-  onOrcidIdChange: (value: string) => void;
-  detectedFromXml: boolean;
-}) {
-  const [comparing, setComparing] = useState(false);
-  const [compareError, setCompareError] = useState<string | null>(null);
-  const [resultado, setResultado] = useState<ResultadoComparacao | null>(null);
-
-  const trimmedOrcidId = orcidId.trim();
-  const orcidIdValido = isValidOrcidId(trimmedOrcidId);
-
-  async function handleCompare() {
-    setComparing(true);
-    setCompareError(null);
-    setResultado(null);
-
-    try {
-      const response = await fetch(`/api/orcid/works?orcidId=${encodeURIComponent(trimmedOrcidId)}`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error ?? "Falha ao consultar o ORCID.");
-      }
-
-      setResultado(compararProducao(curriculo, data.works));
-    } catch (err) {
-      setCompareError(err instanceof Error ? err.message : "Falha ao consultar o ORCID.");
-    } finally {
-      setComparing(false);
-    }
-  }
-
-  return (
-    <section className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-      <h2 className="text-lg font-semibold text-black dark:text-zinc-50">ORCID</h2>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="orcid-id" className="text-sm text-zinc-600 dark:text-zinc-400">
-          ORCID iD
-          {detectedFromXml && <span className="ml-1 text-zinc-400">(detectado no XML do Lattes)</span>}
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <input
-            id="orcid-id"
-            type="text"
-            value={orcidId}
-            onChange={(event) => onOrcidIdChange(event.target.value)}
-            placeholder="0000-0000-0000-0000"
-            className="w-56 rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
-          />
-          <button
-            type="button"
-            onClick={handleCompare}
-            disabled={comparing || !orcidIdValido}
-            className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-900"
-          >
-            {comparing ? "Comparando…" : "Comparar com ORCID"}
-          </button>
-        </div>
-        {trimmedOrcidId.length > 0 && !orcidIdValido && (
-          <p className="text-xs text-red-600 dark:text-red-400">Formato esperado: 0000-0000-0000-0000</p>
-        )}
-      </div>
-
-      {compareError && (
-        <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-          {compareError}
-        </p>
-      )}
-
-      {resultado && <ComparacaoDashboard resultado={resultado} />}
-    </section>
-  );
-}
-
-function ComparacaoDashboard({ resultado }: { resultado: ResultadoComparacao }) {
-  const { resumo, itens } = resultado;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex gap-3">
-        <StatPill label="Sincronizadas" value={resumo.sincronizado} tone="green" />
-        <StatPill label="Só no Lattes" value={resumo.apenasLattes} tone="amber" />
-        <StatPill label="Só no ORCID" value={resumo.apenasOrcid} tone="blue" />
-      </div>
-
-      {itens.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {itens.map((item, i) => (
-            <li
-              key={i}
-              className="flex items-start justify-between gap-3 rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800"
-            >
-              <div>
-                <p className="font-medium text-black dark:text-zinc-50">{item.titulo}</p>
-                <p className="text-zinc-600 dark:text-zinc-400">
-                  {item.ano ?? "—"}
-                  {item.doi ? ` · DOI: ${item.doi}` : ""}
-                </p>
-              </div>
-              <StatusBadge status={item.status} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-const TONE_CLASSES = {
-  green: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
-  amber: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-  blue: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-} as const;
-
-function StatPill({ label, value, tone }: { label: string; value: number; tone: keyof typeof TONE_CLASSES }) {
-  return (
-    <div className={`flex flex-1 flex-col items-center rounded-lg px-4 py-3 ${TONE_CLASSES[tone]}`}>
-      <span className="text-2xl font-semibold">{value}</span>
-      <span className="text-xs">{label}</span>
-    </div>
-  );
-}
-
-const STATUS_LABELS: Record<ItemComparado["status"], { text: string; tone: keyof typeof TONE_CLASSES }> = {
-  sincronizado: { text: "Sincronizado", tone: "green" },
-  apenas_lattes: { text: "Só no Lattes", tone: "amber" },
-  apenas_orcid: { text: "Só no ORCID", tone: "blue" },
-};
-
-function StatusBadge({ status }: { status: ItemComparado["status"] }) {
-  const { text, tone } = STATUS_LABELS[status];
-  return <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${TONE_CLASSES[tone]}`}>{text}</span>;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
