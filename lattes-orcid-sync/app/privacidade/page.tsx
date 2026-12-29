@@ -9,31 +9,31 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: "1. O que coletamos",
-    body: "O arquivo XML do Currículo Lattes que você envia voluntariamente e, se você usar o formulário de erros e sugestões, a sua mensagem e o email, caso decida informá-lo.",
+    body: "O arquivo XML do Currículo Lattes que você envia e, se você usar o formulário de erros e sugestões, a sua mensagem e o e-mail, caso decida informá-lo. O envio do XML não exige cadastro nem e-mail.",
   },
   {
-    title: "2. Como usamos seus dados",
-    body: "O XML é processado em nosso servidor para extrair as informações do currículo e gerar os arquivos solicitados. Mensagens e emails do formulário são usados para corrigir erros e responder a você. Na comparação com o ORCID, o arquivo .bib que você escolher é lido no seu próprio navegador e não é enviado ao nosso servidor.",
+    title: "2. Descarte do XML",
+    body: "O XML é processado em nosso servidor apenas para extrair as informações do currículo e é descartado em seguida: não é salvo em banco de dados nem em arquivo. Para gerar PDF, DOCX e .bib, os dados extraídos são enviados novamente ao servidor, usados somente nessa geração e também não são armazenados. Na comparação com o ORCID, o arquivo .bib é lido no seu próprio navegador e não é enviado ao servidor.",
   },
   {
-    title: "3. Armazenamento",
-    body: "Não armazenamos o conteúdo do seu Currículo Lattes. O XML é processado apenas durante a geração dos arquivos e não fica salvo em nosso banco de dados. As mensagens enviadas pelo formulário, com o email quando informado, ficam registradas.",
+    title: "3. Uso do e-mail",
+    body: "O e-mail informado no formulário é opcional e serve para responder à sua mensagem sobre erros ou sugestões. A mensagem e o e-mail ficam registrados. E-mails informados em versões anteriores do site podem ter sido usados para contato sobre a ferramenta, e você pode pedir a exclusão a qualquer momento.",
   },
   {
-    title: "4. Compartilhamento com terceiros",
-    body: "Não vendemos seus dados pessoais nem os compartilhamos para fins de marketing. Usamos o Supabase como banco de dados e a Vercel como hospedagem.",
+    title: "4. Cookies e publicidade",
+    body: "Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base em visitas anteriores do usuário a este e a outros sites. O uso de cookies de publicidade permite que o Google e seus parceiros exibam anúncios com base nessas visitas. Terceiros podem gravar e ler cookies no seu navegador, ou usar web beacons e endereços IP para coletar informações durante a veiculação de anúncios. Você pode desativar a publicidade personalizada em https://adssettings.google.com ou em https://www.aboutads.info. Saiba como o Google usa os dados em https://policies.google.com/technologies/partner-sites.",
   },
   {
-    title: "5. Seus direitos (LGPD)",
-    body: "Você pode solicitar a qualquer momento a exclusão dos seus dados, entrando em contato pelo email rirowill@outlook.com.",
+    title: "5. Compartilhamento com terceiros",
+    body: "Não vendemos seus dados pessoais. Usamos o Supabase como banco de dados e a Vercel como hospedagem, que podem registrar dados técnicos de acesso, como o endereço IP. O Google recebe dados de navegação conforme descrito na seção de cookies e publicidade.",
   },
   {
-    title: "6. Contato",
+    title: "6. Seus direitos (LGPD)",
+    body: "Você pode solicitar a qualquer momento o acesso, a correção ou a exclusão dos seus dados pelo e-mail rirowill@outlook.com.",
+  },
+  {
+    title: "7. Contato",
     body: "Dúvidas sobre esta política: rirowill@outlook.com",
-  },
-  {
-    title: "7. Publicidade e cookies",
-    body: "Fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base em visitas anteriores a este e a outros sites. Os cookies de publicidade permitem que o Google e seus parceiros exibam anúncios com base nas suas visitas. Você pode desativar a publicidade personalizada em https://adssettings.google.com ou em https://www.aboutads.info.",
   },
 ];
 
