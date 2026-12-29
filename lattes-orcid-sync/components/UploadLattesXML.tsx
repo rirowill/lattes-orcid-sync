@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { CurriculoLattes } from "@/lib/lattes-parser";
 import { filtrarItens, gerarCsv, gerarRis, listarItens, recortarCurriculo, TIPOS, type TipoProducao } from "@/lib/producao";
 import { baixarArquivo } from "@/lib/download";
+import BioAutomatica from "@/components/BioAutomatica";
+import { RECENTES_POR_TIPO, versaoExecutiva } from "@/lib/resumo";
 import AnaliseProducao from "@/components/AnaliseProducao";
 import ComparacaoOrcid from "@/components/ComparacaoOrcid";
 import { BOTAO, CARTAO, TEXTO, TITULO } from "@/components/ui";
@@ -83,9 +85,18 @@ function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
   const { dadosPessoais, formacaoAcademica, atuacaoProfissional, producaoBibliografica } = curriculo;
   const orcidId = dadosPessoais.orcidId;
   const [tipos, setTipos] = useState<Set<TipoProducao>>(new Set(TIPOS.map((t) => t.id)));
-  const [anos, setAnos] = useState(0);
-  const desde = anos ? new Date().getFullYear() - anos + 1 : undefined;
-  const itens = filtrarItens(listarItens(curriculo), tipos, desde);
+  const [periodo, setPeriodo] = useState<Periodo>(0);
+  const [de, setDe] = useState("");
+  const [ate, setAte] = useState("");
+  const [executivo, setExecutivo] = useState(false);
+  const personalizado = periodo === "personalizado";
+  const desde = personalizado
+    ? Number(de) || undefined
+    : periodo
+      ? new Date().getFullYear() - periodo + 1
+      : undefined;
+  const limite = personalizado ? Number(ate) || undefined : undefined;
+  const itens = filtrarItens(listarItens(curriculo), tipos, desde, limite);
   const recorte = recortarCurriculo(curriculo, itens);
 
   function alternar(tipo: TipoProducao) {
@@ -98,19 +109,45 @@ function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
     <div className="flex flex-col gap-8">
       <section className={CARTAO}>
         <h2 className={TITULO}>Exportar</h2>
-        <label className={TEXTO}>
-          Período{" "}
-          <select
-            value={anos}
-            onChange={(e) => setAnos(Number(e.target.value))}
-            className="rounded-md border border-zinc-300 px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
-          >
-            <option value={0}>Todo o currículo</option>
-            <option value={3}>Últimos 3 anos</option>
-            <option value={5}>Últimos 5 anos</option>
-            <option value={10}>Últimos 10 anos</option>
-          </select>
-        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-black dark:text-zinc-50">Período</h3>
+            <Opcoes
+              opcoes={[[0, "Tudo"], [3, "3 anos"], [5, "5 anos"], [10, "10 anos"], ["personalizado", "Personalizado"]]}
+              valor={periodo}
+              aoEscolher={setPeriodo}
+            />
+            {personalizado && (
+              <div className={`flex gap-2 ${TEXTO}`}>
+                {([["De", de, setDe], ["Até", ate, setAte]] as const).map(([rotulo, valor, mudar]) => (
+                  <label key={rotulo}>
+                    {rotulo}{" "}
+                    <input
+                      type="number"
+                      placeholder="ano"
+                      value={valor}
+                      onChange={(e) => mudar(e.target.value)}
+                      className="w-24 rounded-md border border-zinc-300 bg-transparent px-2 py-1 dark:border-zinc-700"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-black dark:text-zinc-50">Formato do PDF/DOCX</h3>
+            <Opcoes
+              opcoes={[[false, "Completo"], [true, "Executivo"]]}
+              valor={executivo}
+              aoEscolher={setExecutivo}
+            />
+            <p className={TEXTO}>
+              {executivo
+                ? `Resumido: formação, vínculos atuais e até ${RECENTES_POR_TIPO} itens mais recentes de cada tipo marcado.`
+                : "Todos os itens das seções lidas, conforme o período e os tipos marcados."}
+            </p>
+          </div>
+        </div>
         <div className={`flex flex-wrap gap-4 ${TEXTO}`}>
           {TIPOS.map((t) => (
             <label key={t.id} className="flex items-center gap-1">
@@ -120,7 +157,7 @@ function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
           ))}
         </div>
         <p className={TEXTO}>{itens.length} publicações selecionadas. O filtro vale para todos os formatos.</p>
-        <ExportButtons curriculo={recorte} orcidId={orcidId} />
+        <ExportButtons curriculo={recorte} impresso={executivo ? versaoExecutiva(recorte) : recorte} orcidId={orcidId} />
         <div className="flex flex-wrap gap-3">
           <button type="button" className={BOTAO} disabled={!itens.length} onClick={() => baixarArquivo(gerarRis(itens), "producao.ris")}>
             Baixar RIS
@@ -130,6 +167,8 @@ function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
           </button>
         </div>
       </section>
+
+      <BioAutomatica curriculo={curriculo} />
 
       <ComparacaoOrcid curriculo={curriculo} />
 
@@ -229,6 +268,38 @@ function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
   );
 }
 
+type Periodo = 0 | 3 | 5 | 10 | "personalizado";
+
+function Opcoes<T extends string | number | boolean>({
+  opcoes,
+  valor,
+  aoEscolher,
+}: {
+  opcoes: [T, string][];
+  valor: T;
+  aoEscolher: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {opcoes.map(([v, nome]) => (
+        <button
+          key={nome}
+          type="button"
+          aria-pressed={v === valor}
+          onClick={() => aoEscolher(v)}
+          className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium ${
+            v === valor
+              ? "border-foreground bg-foreground text-background"
+              : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
+          }`}
+        >
+          {nome}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type ExportFormat = "pdf" | "docx" | "bib";
 
 const EXPORT_ROUTES: Record<ExportFormat, string> = {
@@ -243,7 +314,15 @@ const EXPORT_LABELS: Record<ExportFormat, { idle: string; loading: string }> = {
   bib: { idle: "Baixar .bib", loading: "Gerando .bib…" },
 };
 
-function ExportButtons({ curriculo, orcidId }: { curriculo: CurriculoLattes; orcidId?: string }) {
+function ExportButtons({
+  curriculo,
+  impresso,
+  orcidId,
+}: {
+  curriculo: CurriculoLattes;
+  impresso: CurriculoLattes;
+  orcidId?: string;
+}) {
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [pixModalOpen, setPixModalOpen] = useState(false);
@@ -256,7 +335,7 @@ function ExportButtons({ curriculo, orcidId }: { curriculo: CurriculoLattes; orc
       const response = await fetch(EXPORT_ROUTES[format], {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ curriculo, orcidId: orcidId }),
+        body: JSON.stringify({ curriculo: format === "bib" ? curriculo : impresso, orcidId }),
       });
 
       if (!response.ok) {

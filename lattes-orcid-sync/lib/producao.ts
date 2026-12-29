@@ -94,10 +94,12 @@ export function recortarCurriculo(curriculo: CurriculoLattes, itens: Item[]): Cu
   };
 }
 
-/** `desde` indefinido = todo o período; itens sem ano só entram nesse caso. */
-export function filtrarItens(itens: Item[], tipos: Set<TipoProducao>, desde?: number): Item[] {
+/** Sem `desde` e `ate` = todo o período; itens sem ano só entram nesse caso. */
+export function filtrarItens(itens: Item[], tipos: Set<TipoProducao>, desde?: number, ate?: number): Item[] {
   return itens.filter(
-    (i) => tipos.has(i.tipo) && (desde === undefined || (i.ano !== undefined && i.ano >= desde)),
+    (i) => tipos.has(i.tipo) &&
+      ((desde === undefined && ate === undefined) ||
+        (i.ano !== undefined && i.ano >= (desde ?? i.ano) && i.ano <= (ate ?? i.ano))),
   );
 }
 

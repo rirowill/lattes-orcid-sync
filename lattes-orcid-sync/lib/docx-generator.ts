@@ -88,8 +88,10 @@ function atuacaoParagraphs(atuacao: AtuacaoProfissional): Paragraph[] {
 function producaoSection(
   title: string,
   items: { titulo?: string; ano?: number; detalhe?: string; autores: Autor[] }[],
+  total?: number,
 ): Paragraph[] {
-  const paragraphs = [heading3(`${title} (${items.length})`)];
+  const quantos = total && total > items.length ? `${items.length} mais recentes de ${total}` : items.length;
+  const paragraphs = [heading3(`${title} (${quantos})`)];
 
   if (items.length === 0) {
     paragraphs.push(emptyStateParagraph());
@@ -162,6 +164,7 @@ export async function generateLattesDocx(curriculo: CurriculoLattes, orcidId?: s
         detalhe: a.periodico,
         autores: a.autores,
       })),
+      curriculo.totais?.artigo,
     ),
     ...producaoSection(
       "Livros publicados",
@@ -171,6 +174,7 @@ export async function generateLattesDocx(curriculo: CurriculoLattes, orcidId?: s
         detalhe: l.editora,
         autores: l.autores,
       })),
+      curriculo.totais?.livro,
     ),
     ...producaoSection(
       "Capítulos de livros",
@@ -180,6 +184,7 @@ export async function generateLattesDocx(curriculo: CurriculoLattes, orcidId?: s
         detalhe: c.tituloDoLivro,
         autores: c.autores,
       })),
+      curriculo.totais?.capitulo,
     ),
     ...producaoSection(
       "Trabalhos em eventos",
@@ -189,6 +194,7 @@ export async function generateLattesDocx(curriculo: CurriculoLattes, orcidId?: s
         detalhe: t.nomeDoEvento,
         autores: t.autores,
       })),
+      curriculo.totais?.evento,
     ),
   );
 

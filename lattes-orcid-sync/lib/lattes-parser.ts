@@ -117,6 +117,8 @@ export interface CurriculoLattes {
   formacaoAcademica: FormacaoAcademica[];
   atuacaoProfissional: AtuacaoProfissional[];
   producaoBibliografica: ProducaoBibliografica;
+  /** Só no currículo executivo: quantos itens existiam antes do corte. */
+  totais?: { artigo: number; livro: number; capitulo: number; evento: number };
 }
 
 // ---------------------------------------------------------------------------
