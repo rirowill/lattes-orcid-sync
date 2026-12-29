@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/sobre", label: "Sobre" },
   { href: "/termos", label: "Termos de Uso" },
   { href: "/privacidade", label: "Política de Privacidade" },
+  { href: "/contato", label: "Contato" },
 ];
 
 /** Mesmo menu no topo e no rodapé. */
@@ -17,9 +18,6 @@ export default function Menu({ className }: { className: string }) {
           {link.label}
         </Link>
       ))}
-      <a href="mailto:rirowill@outlook.com" className="hover:underline">
-        Contato
-      </a>
     </nav>
   );
 }

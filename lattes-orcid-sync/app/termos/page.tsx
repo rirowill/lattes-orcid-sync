@@ -12,27 +12,31 @@ const SECOES = [
     body: "O Lattes2ORCID converte e compara arquivos que você mesmo envia. Ele não acessa nem altera a sua conta no Lattes ou no ORCID.",
   },
   {
-    title: "2. Sem vínculo oficial",
-    body: "Este site é independente e não pertence ao CNPq nem à organização ORCID.",
+    title: "2. Uso gratuito",
+    body: "A ferramenta é oferecida gratuitamente, sem cadastro. A contribuição via PIX é voluntária, não é condição para o uso e não dá direito a serviços adicionais.",
   },
   {
-    title: "3. Conferência dos resultados",
-    body: "Os arquivos, relatórios e comparações são gerados automaticamente e podem conter erros ou itens faltando. Revise tudo antes de importar no ORCID, alterar o Lattes ou anexar a um edital.",
+    title: "3. Formatação para editais",
+    body: "Os currículos em PDF e DOCX são modelos genéricos. Não garantimos que atendam às regras de um edital, agência de fomento, programa ou instituição específica. Cabe a você conferir o edital, ajustar o documento e verificar os dados antes de enviar. Não nos responsabilizamos por indeferimento, desclassificação, perda de prazo ou outro prejuízo decorrente do uso dos arquivos sem essa conferência, respeitados os direitos previstos na legislação brasileira.",
   },
   {
-    title: "4. Uso permitido",
+    title: "4. Conferência dos resultados",
+    body: "Arquivos, relatórios e comparações são gerados automaticamente e podem conter erros ou itens faltando. Revise tudo antes de importar no ORCID ou alterar o Lattes.",
+  },
+  {
+    title: "5. Uso permitido",
     body: "Envie apenas o seu próprio currículo ou o de uma pessoa que tenha autorizado o envio. Não use o serviço para fins ilícitos nem para prejudicar o seu funcionamento.",
   },
   {
-    title: "5. Gratuidade e apoio",
-    body: "A ferramenta é oferecida gratuitamente. A contribuição via PIX é voluntária e não é condição para o uso.",
+    title: "6. Sem vínculo oficial",
+    body: "Este site é independente e não pertence ao CNPq nem à organização ORCID.",
   },
   {
-    title: "6. Disponibilidade e responsabilidade",
-    body: "O serviço pode mudar, ficar indisponível ou ser encerrado. É oferecido sem garantia de resultado, respeitados os direitos previstos na legislação brasileira.",
+    title: "7. Disponibilidade",
+    body: "O serviço pode mudar, ficar indisponível ou ser encerrado.",
   },
   {
-    title: "7. Privacidade e contato",
+    title: "8. Privacidade e contato",
     body: "O tratamento de dados está descrito na Política de Privacidade, em /privacidade. Contato: rirowill@outlook.com",
   },
 ];
