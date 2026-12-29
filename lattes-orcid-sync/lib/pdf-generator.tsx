@@ -126,14 +126,16 @@ function AtuacaoItem({ atuacao }: { atuacao: AtuacaoProfissional }) {
 function ProducaoSection({
   title,
   items,
+  total,
 }: {
   title: string;
+  total?: number;
   items: { titulo?: string; ano?: number; detalhe?: string; autores: Autor[] }[];
 }) {
   return (
     <View>
       <Text style={styles.h3}>
-        {title} ({items.length})
+        {title} ({total && total > items.length ? `${items.length} mais recentes de ${total}` : items.length})
       </Text>
       {items.length === 0 ? (
         <Text style={styles.emptyState}>Nenhum item encontrado.</Text>
@@ -189,6 +191,7 @@ function CurriculoDocument({ curriculo, orcidId }: { curriculo: CurriculoLattes;
         <Text style={styles.h2}>Produção bibliográfica</Text>
         <ProducaoSection
           title="Artigos publicados"
+          total={curriculo.totais?.artigo}
           items={producaoBibliografica.artigosPublicados.map((a) => ({
             titulo: a.titulo,
             ano: a.ano,
@@ -198,6 +201,7 @@ function CurriculoDocument({ curriculo, orcidId }: { curriculo: CurriculoLattes;
         />
         <ProducaoSection
           title="Livros publicados"
+          total={curriculo.totais?.livro}
           items={producaoBibliografica.livrosPublicados.map((l) => ({
             titulo: l.titulo,
             ano: l.ano,
@@ -207,6 +211,7 @@ function CurriculoDocument({ curriculo, orcidId }: { curriculo: CurriculoLattes;
         />
         <ProducaoSection
           title="Capítulos de livros"
+          total={curriculo.totais?.capitulo}
           items={producaoBibliografica.capitulosDeLivros.map((c) => ({
             titulo: c.titulo,
             ano: c.ano,
@@ -216,6 +221,7 @@ function CurriculoDocument({ curriculo, orcidId }: { curriculo: CurriculoLattes;
         />
         <ProducaoSection
           title="Trabalhos em eventos"
+          total={curriculo.totais?.evento}
           items={producaoBibliografica.trabalhosEmEventos.map((t) => ({
             titulo: t.titulo,
             ano: t.ano,

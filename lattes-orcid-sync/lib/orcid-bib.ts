@@ -1,6 +1,6 @@
 // Leitura do .bib que a própria pessoa exporta do ORCID. Roda no navegador,
 // sem consultar a API do ORCID.
-import { normalizarDoi } from "./producao";
+import { normalizarDoi, normalizarTitulo } from "./producao";
 
 export interface OrcidWork {
   titulo?: string;
@@ -58,4 +58,14 @@ export function lerBibtex(texto: string): OrcidWork[] {
     if (titulo || doi) obras.push({ titulo, ano, doi });
   }
   return obras;
+}
+
+/** Grupos de obras do .bib com o mesmo DOI ou, sem DOI, o mesmo título e ano. */
+export function duplicatasOrcid(obras: OrcidWork[]): OrcidWork[][] {
+  const grupos = new Map<string, OrcidWork[]>();
+  for (const obra of obras) {
+    const chave = obra.doi ?? `${normalizarTitulo(obra.titulo)}:${obra.ano ?? ""}`;
+    grupos.set(chave, [...(grupos.get(chave) ?? []), obra]);
+  }
+  return [...grupos.values()].filter((g) => g.length > 1);
 }
