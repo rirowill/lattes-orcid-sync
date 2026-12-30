@@ -24,15 +24,19 @@ const SECTIONS = [
     body: "Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base em visitas anteriores do usuário a este e a outros sites. O uso de cookies de publicidade permite que o Google e seus parceiros exibam anúncios com base nessas visitas. Terceiros podem gravar e ler cookies no seu navegador, ou usar web beacons e endereços IP para coletar informações durante a veiculação de anúncios. Você pode desativar a publicidade personalizada em https://adssettings.google.com ou em https://www.aboutads.info. Saiba como o Google usa os dados em https://policies.google.com/technologies/partner-sites.",
   },
   {
-    title: "5. Compartilhamento com terceiros",
-    body: "Não vendemos seus dados pessoais. Usamos o Supabase como banco de dados e a Vercel como hospedagem, que podem registrar dados técnicos de acesso, como o endereço IP. O Google recebe dados de navegação conforme descrito na seção de cookies e publicidade.",
+    title: "5. Google Analytics e consentimento de cookies",
+    body: "Usamos o Google Analytics (por meio do Google Tag Manager ou da tag do Google) para entender como o site é usado: páginas visitadas, tempo de permanência, tipo de dispositivo e navegador, e localização aproximada, obtida a partir do endereço IP. Essas medições são agregadas e usam cookies. Não enviamos ao Google o conteúdo dos seus arquivos (XML do Lattes, .bib do ORCID), nem nomes de arquivos, iD Lattes ou iD ORCID. Ao abrir o site, o consentimento para cookies de medição e de publicidade começa como negado: o Google Analytics só é carregado depois que você clica em \"Aceitar\" no aviso de cookies. Sua escolha fica salva apenas no seu navegador. Para mudar de ideia, use o link \"Gerenciar cookies\" no rodapé; para apagar os cookies já gravados, limpe os dados do site nas configurações do navegador. Você também pode instalar o complemento de desativação do Google Analytics em https://tools.google.com/dlpage/gaoptout. Saiba como o Google trata esses dados em https://policies.google.com/technologies/partner-sites.",
   },
   {
-    title: "6. Seus direitos (LGPD)",
+    title: "6. Compartilhamento com terceiros",
+    body: "Não vendemos seus dados pessoais. Usamos o Supabase como banco de dados e a Vercel como hospedagem, que podem registrar dados técnicos de acesso, como o endereço IP. O Google recebe dados de navegação conforme descrito nas seções sobre cookies, publicidade e Google Analytics.",
+  },
+  {
+    title: "7. Seus direitos (LGPD)",
     body: "Você pode solicitar a qualquer momento o acesso, a correção ou a exclusão dos seus dados pelo e-mail rirowill@outlook.com.",
   },
   {
-    title: "7. Contato",
+    title: "8. Contato",
     body: "Dúvidas sobre esta política: rirowill@outlook.com",
   },
 ];
@@ -46,7 +50,7 @@ export default function PrivacidadePage() {
             Política de Privacidade
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-500">
-            Última atualização: 28 de dezembro de 2026
+            Última atualização: 30 de dezembro de 2026
           </p>
         </div>
 

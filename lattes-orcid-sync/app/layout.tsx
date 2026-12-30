@@ -4,6 +4,8 @@ import Header from "@/components/Header";
 import SupportBlock from "@/components/SupportBlock";
 import FeedbackBlock from "@/components/FeedbackBlock";
 import Footer from "@/components/Footer";
+import { AnalyticsLoader, CookieBanner } from "@/components/Consent";
+import { CONSENT_INIT_SCRIPT } from "@/lib/consent";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,6 +47,8 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        {/* Consentimento negado por padrão; precisa rodar antes do AdSense e do Analytics. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_INIT_SCRIPT }} />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4582819639829296"
@@ -57,6 +61,8 @@ export default function RootLayout({
         <SupportBlock />
         <FeedbackBlock />
         <Footer />
+        <CookieBanner />
+        <AnalyticsLoader />
       </body>
     </html>
   );
