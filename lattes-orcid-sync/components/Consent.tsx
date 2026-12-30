@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Script from "next/script";
 import { useSyncExternalStore } from "react";
 import {
   readConsent,
@@ -10,7 +9,6 @@ import {
   subscribeConsent,
   type ConsentChoice,
 } from "@/lib/consent";
-import { GA_ID, GTM_ID } from "@/lib/google-ids";
 
 type State = ConsentChoice | null | "pending";
 
@@ -21,41 +19,6 @@ function useConsent(): State {
     readConsent,
     () => "pending",
   );
-}
-
-/** Carrega o Analytics somente depois que a pessoa aceita os cookies. */
-export function AnalyticsLoader() {
-  const consent = useConsent();
-  if (consent !== "granted") return null;
-
-  if (GA_ID) {
-    return (
-      <>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="ga4-config" strategy="afterInteractive">
-          {`gtag('js', new Date());
-gtag('config', '${GA_ID}');`}
-        </Script>
-      </>
-    );
-  }
-
-  if (GTM_ID) {
-    return (
-      <Script id="gtm-init" strategy="afterInteractive">
-        {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${GTM_ID}');`}
-      </Script>
-    );
-  }
-
-  return null;
 }
 
 export function CookieBanner() {

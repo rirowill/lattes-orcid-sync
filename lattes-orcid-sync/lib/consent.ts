@@ -24,15 +24,21 @@ const DENIED = {
 } as const;
 
 /**
- * Script inline do <head>. Roda antes do AdSense e do Analytics: define o
- * consentimento como negado e, se a pessoa já aceitou antes, restaura a
- * escolha.
+ * Script inline do <head>, logo após a tag do Google. Define o consentimento
+ * como negado e, se a pessoa já aceitou antes, restaura a escolha. Com o
+ * consentimento negado, o Google não grava cookies de medição nem de anúncios.
+ *
+ * Com `gaId`, também configura o GA4 direto (G-...). Sem ele, a medição é
+ * configurada dentro do contêiner do Tag Manager.
  */
-export const CONSENT_INIT_SCRIPT = `window.dataLayer=window.dataLayer||[];
+export function buildHeadInitScript(gaId?: string): string {
+  return `window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',${JSON.stringify({ ...DENIED, wait_for_update: 500 })});
 gtag('set','ads_data_redaction',true);
-try{if(localStorage.getItem('${CONSENT_KEY}')==='granted'){gtag('consent','update',${JSON.stringify(GRANTED)});}}catch(e){}`;
+try{if(localStorage.getItem('${CONSENT_KEY}')==='granted'){gtag('consent','update',${JSON.stringify(GRANTED)});}}catch(e){}
+gtag('js',new Date());${gaId ? `\ngtag('config','${gaId}');` : ""}`;
+}
 
 const listeners = new Set<() => void>();
 

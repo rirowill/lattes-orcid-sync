@@ -4,8 +4,9 @@ import Header from "@/components/Header";
 import SupportBlock from "@/components/SupportBlock";
 import FeedbackBlock from "@/components/FeedbackBlock";
 import Footer from "@/components/Footer";
-import { AnalyticsLoader, CookieBanner } from "@/components/Consent";
-import { CONSENT_INIT_SCRIPT } from "@/lib/consent";
+import { CookieBanner } from "@/components/Consent";
+import { buildHeadInitScript } from "@/lib/consent";
+import { GA_ID, GTM_ID } from "@/lib/google-ids";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -47,8 +48,17 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        {/* Consentimento negado por padrão; precisa rodar antes do AdSense e do Analytics. */}
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_INIT_SCRIPT }} />
+        {/* Tag do Google no HTML inicial, para o verificador do Google detectá-la.
+            Cookies de medição e de anúncios ficam negados até o aceite no banner. */}
+        <script
+          async
+          src={
+            GA_ID
+              ? `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`
+              : `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`
+          }
+        ></script>
+        <script dangerouslySetInnerHTML={{ __html: buildHeadInitScript(GA_ID) }} />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4582819639829296"
@@ -62,7 +72,6 @@ export default function RootLayout({
         <FeedbackBlock />
         <Footer />
         <CookieBanner />
-        <AnalyticsLoader />
       </body>
     </html>
   );
