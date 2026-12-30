@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import PaperpalCard from "@/components/PaperpalCard";
 
 const STRUCTURED_DATA = {
   "@context": "https://schema.org",
@@ -313,24 +314,27 @@ export default function Home() {
         </section>
 
         <section className="w-full border-t border-zinc-200 dark:border-zinc-800">
-          <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 px-6 py-20 sm:grid-cols-2 sm:px-16">
-            {RESOURCES.map((resource) => (
-              <div
-                key={resource.href}
-                className="flex flex-col items-start gap-3 rounded-2xl border border-zinc-200 p-6 dark:border-zinc-800"
-              >
-                <h2 className="text-lg font-semibold text-black dark:text-zinc-50">{resource.title}</h2>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">{resource.description}</p>
-                <a
-                  href={resource.href}
-                  target="_blank"
-                  rel="noopener"
-                  className="mt-auto rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-20 sm:px-16">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {RESOURCES.map((resource) => (
+                <div
+                  key={resource.href}
+                  className="flex flex-col items-start gap-3 rounded-2xl border border-zinc-200 p-6 dark:border-zinc-800"
                 >
-                  {resource.label}
-                </a>
-              </div>
-            ))}
+                  <h2 className="text-lg font-semibold text-black dark:text-zinc-50">{resource.title}</h2>
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{resource.description}</p>
+                  <a
+                    href={resource.href}
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-auto rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
+                  >
+                    {resource.label}
+                  </a>
+                </div>
+              ))}
+            </div>
+            <PaperpalCard />
           </div>
         </section>
 

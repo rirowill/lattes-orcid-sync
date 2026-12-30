@@ -10,6 +10,7 @@ import AnaliseProducao from "@/components/AnaliseProducao";
 import ComparacaoOrcid from "@/components/ComparacaoOrcid";
 import { BOTAO, CARTAO, TEXTO, TITULO } from "@/components/ui";
 import PixModal from "@/components/PixModal";
+import PaperpalCard from "@/components/PaperpalCard";
 
 export default function UploadLattesXML() {
   const [curriculo, setCurriculo] = useState<CurriculoLattes | null>(null);
@@ -167,6 +168,8 @@ function CurriculoPreview({ curriculo }: { curriculo: CurriculoLattes }) {
           </button>
         </div>
       </section>
+
+      <PaperpalCard />
 
       <BioAutomatica curriculo={curriculo} />
 
