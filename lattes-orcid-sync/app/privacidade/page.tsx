@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacidade" },
   title: "Política de Privacidade | Lattes2ORCID",
   description:
     "Como o Lattes2ORCID coleta, usa e armazena seus dados.",

@@ -1,9 +1,16 @@
 import type { MetadataRoute } from "next";
+import { GUIAS } from "@/lib/guias";
 
 const BASE_URL = "https://www.lattes2orcid.xyz";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
+    ...["/guias", ...GUIAS.map((g) => `/guias/${g.slug}`)].map((caminho) => ({
+      url: `${BASE_URL}${caminho}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: BASE_URL,
       lastModified: new Date(),

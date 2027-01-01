@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import PaperpalCard from "@/components/PaperpalCard";
+import { GUIAS } from "@/lib/guias";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 const STRUCTURED_DATA = {
   "@context": "https://schema.org",
@@ -127,7 +130,7 @@ const FAQS = [
   {
     question: "Posso gerar um currículo Lattes resumido?",
     answer:
-      "Sim. A emissão padrão da Plataforma Lattes gera o currículo no formato completo da plataforma. Se você precisa de uma versão mais enxuta, já formatada para um edital específico, sem editar nada manualmente, suba o mesmo XML que exportou do Lattes aqui e devolvemos um PDF pronto para anexar.",
+      "Sim. Envie o XML exportado do Lattes, escolha o formato Executivo e baixe o PDF ou DOCX com formação, vínculos atuais e até cinco publicações mais recentes de cada tipo. Confira no edital se o documento oficial da Plataforma Lattes é exigido.",
   },
   {
     question: "Meus dados ficam seguros?",
@@ -188,11 +191,11 @@ export default function Home() {
             Feito para pesquisadores brasileiros
           </span>
           <h1 className="text-4xl font-semibold tracking-tight text-black sm:text-5xl dark:text-zinc-50">
-            Pare de digitar seu currículo duas vezes
+            Currículo Lattes resumido e pronto para o ORCID
           </h1>
           <p className="max-w-xl text-lg text-zinc-600 dark:text-zinc-400">
-            Você já preencheu tudo no Lattes. Por que preencher de novo no
-            ORCID, um por um? Suba o XML e receba currículo formatado +
+            Pare de digitar seu currículo duas vezes: você já preencheu tudo no
+            Lattes. Suba o XML e receba currículo formatado +
             arquivo pronto para importar — em menos de 1 minuto.
           </p>
           <Link
@@ -296,6 +299,25 @@ export default function Home() {
               .bib) e descartado logo em seguida — nunca fica salvo em nosso
               banco de dados.
             </p>
+          </div>
+        </section>
+
+        <section className="w-full border-t border-zinc-200 dark:border-zinc-800">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-20 sm:px-16">
+            <h2 className="text-2xl font-semibold text-black dark:text-zinc-50">
+              Currículo Lattes executivo: versão resumida em PDF ou DOCX
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Um currículo acadêmico resumido com formação, vínculos atuais e as publicações mais recentes, gerado a partir do
+              XML do Lattes.
+            </p>
+            <ul className="flex flex-col gap-2 text-sm text-zinc-600 underline dark:text-zinc-400">
+              {GUIAS.map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/guias/${g.slug}`}>{g.titulo}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

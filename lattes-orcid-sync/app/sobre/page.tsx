@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PaginaTexto from "@/components/PaginaTexto";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/sobre" },
   title: "Sobre | Lattes2ORCID",
   description: "O que é o Lattes2ORCID, para quem serve e como trata o seu currículo.",
 };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PaginaTexto from "@/components/PaginaTexto";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/termos" },
   title: "Termos de Uso | Lattes2ORCID",
   description: "Regras para o uso do Lattes2ORCID.",
 };
