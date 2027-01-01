@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_TITLE = "Lattes2ORCID: Currículo Resumido + Integração com ORCID";
+const SITE_TITLE = "Currículo Lattes resumido e ORCID | Lattes2ORCID";
 const SITE_DESCRIPTION =
-  "Gere um currículo Lattes resumido em PDF e converta suas publicações para .bib, prontas para o ORCID. Vincule Lattes e ORCID sem digitar tudo de novo. Grátis e seguro.";
+  "Gere um currículo Lattes resumido ou executivo em PDF e DOCX e exporte suas publicações em .bib para o ORCID. Grátis e sem login.";
 
 export const metadata: Metadata = {
    verification: {

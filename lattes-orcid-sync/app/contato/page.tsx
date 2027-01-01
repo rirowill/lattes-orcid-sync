@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PaginaTexto from "@/components/PaginaTexto";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contato" },
   title: "Contato | Lattes2ORCID",
   description: "Fale com o responsável pelo Lattes2ORCID.",
 };

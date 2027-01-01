@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { metadados } from "@/lib/metadados";
 import UploadLattesXML from "@/components/UploadLattesXML";
 
-export const metadata: Metadata = {
-  title: "Importar Currículo Lattes | Lattes2ORCID",
-  description:
-    "Suba o XML exportado do seu Currículo Lattes e receba um currículo formatado para editais e um arquivo pronto para importar no ORCID.",
-};
+export const metadata = metadados(
+  "/upload",
+  "Gerar currículo Lattes resumido ou executivo | Lattes2ORCID",
+  "Envie o XML do seu Currículo Lattes, gere o PDF ou DOCX completo ou executivo e exporte o .bib para o ORCID.",
+);
 
 export default function UploadPage() {
   return (
